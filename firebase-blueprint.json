@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "profiles": {
+      "title": "User Profiles",
+      "description": "Basic user information and bio-data settings",
+      "type": "object",
+      "properties": {
+        "full_name": { "type": "string" },
+        "email": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["full_name", "email"]
+    },
+    "daily_checkins": {
+      "title": "Daily Health Logs",
+      "description": "User's daily wellness and environment data",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "sleep_hours": { "type": "number" },
+        "mood": { "type": "string" },
+        "energy_level": { "type": "string" },
+        "hydration_glasses": { "type": "integer" },
+        "stress_level": { "type": "integer" },
+        "study_pressure": { "type": "integer" },
+        "journal_entry": { "type": "string" },
+        "temperature": { "type": "number" },
+        "weather": { "type": "string" },
+        "health_score": { "type": "number" },
+        "burnout_risk": { "type": "string" },
+        "ai_mood_insight": { "type": "string" },
+        "detected_mood": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "date"]
+    },
+    "study_subjects": {
+      "title": "Academic Subjects",
+      "description": "Subjects the student is tracking",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "subject_name": { "type": "string" },
+        "exam_date": { "type": "string", "format": "date" },
+        "mastery_level": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "subject_name"]
+    },
+    "study_planner": {
+      "title": "Study Tasks",
+      "description": "Planned study sessions and tasks",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "task": { "type": "string" },
+        "time": { "type": "string" },
+        "type": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "task"]
+    },
+    "weakness_topics": {
+      "title": "Weakness Analysis",
+      "description": "Topics that need more focus based on performance",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "topic": { "type": "string" },
+        "subject_name": { "type": "string" },
+        "weakness_level": { "type": "number" }
+      },
+      "required": ["user_id", "topic"]
+    },
+    "exam_logs": {
+      "title": "Exam Performance Logs",
+      "description": "Records of exams taken by the user",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "topic": { "type": "string" },
+        "score": { "type": "number" },
+        "grade": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "topic", "score"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": "profiles",
+      "description": "User profile data"
+    },
+    "/daily_checkins/{checkinId}": {
+      "schema": "daily_checkins",
+      "description": "Daily health logs"
+    },
+    "/study_subjects/{subjectId}": {
+      "schema": "study_subjects",
+      "description": "Academic subjects"
+    },
+    "/study_planner/{taskId}": {
+      "schema": "study_planner",
+      "description": "Study tasks"
+    },
+    "/weakness_topics/{topicId}": {
+      "schema": "weakness_topics",
+      "description": "Weakness analysis topics"
+    },
+    "/exam_logs/{logId}": {
+      "schema": "exam_logs",
+      "description": "Exam performance logs"
+    }
+  }
+}

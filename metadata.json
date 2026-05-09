@@ -1,0 +1,11 @@
+{
+  "name": "ZGuide",
+  "description": "ZGuide is an Adaptive AI Health & Study Coach that balances wellness with academic performance, featuring dynamic AI tutoring and performance analytics.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": [
+    "AI-powered study planning",
+    "Health and mood tracking",
+    "Burnout risk prediction",
+    "Emergency exam mode"
+  ]
+}

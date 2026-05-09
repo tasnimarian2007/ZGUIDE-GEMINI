@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper to validate incoming data matches user identity
+    function isDataOwner() {
+      return isSignedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    match /profiles/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId)
+        && request.resource.data.keys().hasAll(['full_name', 'email'])
+        && request.resource.data.full_name is string
+        && request.resource.data.email is string;
+      allow update: if isOwner(userId) && isValidId(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['full_name', 'email']);
+    }
+
+    match /daily_checkins/{checkinId} {
+      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(checkinId) && resource.data.user_id == request.auth.uid;
+      allow create: if isDataOwner() && isValidId(checkinId)
+        && request.resource.data.keys().hasAll(['user_id', 'date'])
+        && request.resource.data.date is string;
+      allow update: if isDataOwner() && isValidId(checkinId)
+        && request.resource.data.user_id == resource.data.user_id;
+    }
+
+    match /study_subjects/{subjectId} {
+      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(subjectId) && resource.data.user_id == request.auth.uid;
+      allow create: if isDataOwner() && isValidId(subjectId);
+      allow update: if isDataOwner() && isValidId(subjectId) && request.resource.data.user_id == resource.data.user_id;
+      allow delete: if isSignedIn() && isValidId(subjectId) && resource.data.user_id == request.auth.uid;
+    }
+
+    match /study_planner/{taskId} {
+      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(taskId) && resource.data.user_id == request.auth.uid;
+      allow create: if isDataOwner() && isValidId(taskId);
+      allow update: if isDataOwner() && isValidId(taskId) && request.resource.data.user_id == resource.data.user_id;
+      allow delete: if isSignedIn() && isValidId(taskId) && resource.data.user_id == request.auth.uid;
+    }
+
+    match /weakness_topics/{topicId} {
+      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(topicId) && resource.data.user_id == request.auth.uid;
+      allow create: if isDataOwner() && isValidId(topicId);
+      allow update: if isDataOwner() && isValidId(topicId) && request.resource.data.user_id == resource.data.user_id;
+      allow delete: if isSignedIn() && isValidId(topicId) && resource.data.user_id == request.auth.uid;
+    }
+
+    match /exam_logs/{logId} {
+      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(logId) && resource.data.user_id == request.auth.uid;
+      allow create: if isDataOwner() && isValidId(logId);
+      allow update, delete: if false; // Logs are immutable
+    }
+  }
+}
